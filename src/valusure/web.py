@@ -22,6 +22,7 @@ def _reject_json_constant(value: str) -> None:
 UI_ROOT = Path(__file__).with_name("ui")
 SAMPLE_PATH = ROOT / "data" / "sample" / "valuation_case.json"
 CONFIG_PATH = ROOT / "configs" / "default.json"
+BENCHMARK_PATH = ROOT / "reports" / "benchmark.json"
 
 
 class ReviewerRequestHandler(BaseHTTPRequestHandler):
@@ -78,6 +79,20 @@ class ReviewerRequestHandler(BaseHTTPRequestHandler):
             self._send_asset("app.css")
         elif path == "/app.js":
             self._send_asset("app.js")
+        elif path == "/api/v1/benchmark":
+            try:
+                payload = BENCHMARK_PATH.read_bytes()
+            except FileNotFoundError:
+                self._error(404, "The synthetic benchmark report is not available.")
+            except OSError:
+                self._error(500, "The synthetic benchmark report could not be read.")
+            else:
+                try:
+                    json.loads(payload, parse_constant=_reject_json_constant)
+                except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+                    self._error(500, "The synthetic benchmark report is invalid.")
+                else:
+                    self._send(200, payload, "application/json; charset=utf-8")
         elif path == "/api/v1/sample":
             try:
                 self._send_json(200, sample_valuation(SAMPLE_PATH, CONFIG_PATH))

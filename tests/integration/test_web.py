@@ -63,6 +63,16 @@ class ReviewerWebTests(unittest.TestCase):
         self.assertEqual(output, expected)
         self.assertEqual(output["status"], "LOW_DATA_SUPPORT")
 
+    def test_benchmark_endpoint_matches_committed_report(self):
+        with urlopen(self.base_url + "/api/v1/benchmark", timeout=5) as response:
+            actual = json.loads(response.read())
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers.get_content_type(), "application/json")
+            self.assertEqual(response.headers.get("Cache-Control"), "no-store")
+            self.assertNotIn("Access-Control-Allow-Origin", response.headers)
+        expected = json.loads((ROOT / "reports" / "benchmark.json").read_text(encoding="utf-8"))
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual["data_origin"], "synthetic only")
     def test_valid_uploaded_case_matches_python_engine_and_is_user_supplied(self):
         raw = json.loads(SAMPLE.read_text(encoding="utf-8"))
         status, output = self.request_json("POST", "/api/v1/valuations", raw)

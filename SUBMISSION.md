@@ -1,8 +1,8 @@
 # Problem 2 — Illiquid Asset Valuation & Uncertainty Calibration
 
-**Candidate Name:** NOT PROVIDED  
-**Institution & Roll Identifier:** NOT PROVIDED  
-**GitHub Repository Link:** NOT PROVIDED  
+**Candidate Name:** Rajnish Kumar Yadav
+**Institution & Roll Identifier:** Vit Chennai, 23BCE1703
+**GitHub Repository Link:** https://github.com/Rajnish-y/yubi-problem-2
 **Target Commit Hash:** Use the final local HEAD SHA provided in the handoff after publishing the repository.
 
 ## 1. Problem Definition

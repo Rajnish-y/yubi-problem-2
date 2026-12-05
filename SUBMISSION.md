@@ -3,7 +3,7 @@
 **Candidate Name:** Rajnish Kumar Yadav
 **Institution & Roll Identifier:** Vit Chennai, 23BCE1703
 **GitHub Repository Link:** https://github.com/Rajnish-y/yubi-problem-2
-**Target Commit Hash:** Use the final local HEAD SHA provided in the handoff after publishing the repository.
+**Target Commit Hash:** 775802e522254abebf432b61a795cf9c5305455e
 
 ## 1. Problem Definition
 

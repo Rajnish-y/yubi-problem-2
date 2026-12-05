@@ -20,6 +20,26 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/benchmark:
+    get:
+      summary: Read the committed synthetic benchmark report
+      description: Returns the checked-in synthetic-only report without recalculation or user data. The route is served by the loopback-only local reviewer.
+      responses:
+        '200':
+          description: Synthetic benchmark report as stored in reports/benchmark.json
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BenchmarkReport' }
+        '404':
+          description: Benchmark report is not available
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '500':
+          description: Benchmark report could not be read
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
   /api/v1/valuations:
     post:
       summary: Evaluate one user-supplied version 1 valuation case
@@ -172,6 +192,20 @@ components:
                 synthetic_test_coverage: { type: number, minimum: 0, maximum: 1 }
               additionalProperties: false
       additionalProperties: false
+    BenchmarkReport:
+      type: object
+      required: [benchmark_version, data_origin, environment, valuation_workload, full_evaluation, tenfold_workload, point_estimates, uncertainty, limitations]
+      properties:
+        benchmark_version: { type: integer, const: 1 }
+        data_origin: { type: string, const: synthetic only }
+        environment: { type: object }
+        valuation_workload: { type: object }
+        full_evaluation: { type: object }
+        tenfold_workload: { type: object }
+        point_estimates: { type: object }
+        uncertainty: { type: object }
+        limitations: { type: array, items: { type: string } }
+      additionalProperties: true
     ErrorResponse:
       type: object
       required: [error]

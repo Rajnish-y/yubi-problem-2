@@ -20,7 +20,7 @@ The transparent weighted-median peer model is the reference baseline. A regulari
 
 ## 3. User Interface Design
 
-The reviewer interface is a dependency-free command-line JSON output. One Docker Compose command builds and runs the sample; the local Python command also works without network access.
+The reviewer interface is a local-only browser page served by Python's standard-library HTTP server. Reviewers can run the synthetic sample or upload a supported JSON case. It displays prices, separate credit and liquidity estimates, comparable evidence, data-quality status and warnings. Uploads are size-limited, processed in memory and not saved. Prediction intervals use the disclosed synthetic calibration reference, not uploaded market data. The existing JSON CLI and one-command Docker sample remain available.
 
 ## 4. System Architecture & Technical Approach
 

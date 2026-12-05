@@ -45,13 +45,35 @@ def _load_config(path: Path) -> tuple[ComparableConfig, dict[str, Any]]:
     return comparable, {"conformal": conformal, "ridge": ridge, "synthetic": synthetic}
 
 
-def _load_sample(path: Path) -> tuple[Bond, ZeroCurve, list[ComparableObservation], dict[str, Any]]:
-    raw = _load_json(path)
+def _load_case_mapping(
+    raw: dict[str, Any], *, source: str
+) -> tuple[Bond, ZeroCurve, list[ComparableObservation], dict[str, Any]]:
+    if not isinstance(raw, dict):
+        raise DataValidationError("valuation input must be a JSON object")
     if raw.get("schema_version") != SCHEMA_VERSION:
-        raise DataValidationError(f"sample schema_version must equal {SCHEMA_VERSION}")
-    if raw.get("data_origin") != "synthetic only":
+        raise DataValidationError(f"schema_version must equal {SCHEMA_VERSION}")
+    allowed = {
+        "schema_version", "data_origin", "generator_seed", "sample_note",
+        "bond", "reference_curve", "comparables",
+    }
+    unknown = raw.keys() - allowed
+    if unknown:
+        raise DataValidationError(
+            f"unsupported valuation input fields: {', '.join(sorted(unknown))}")
+    if "data_origin" in raw and not isinstance(raw["data_origin"], str):
+        raise DataValidationError("data_origin must be text when provided")
+    if "generator_seed" in raw and (
+        isinstance(raw["generator_seed"], bool) or not isinstance(raw["generator_seed"], int)
+    ):
+        raise DataValidationError("generator_seed must be an integer when provided")
+    if "sample_note" in raw and not isinstance(raw["sample_note"], str):
+        raise DataValidationError("sample_note must be text when provided")
+    if source == "synthetic only" and raw.get("data_origin") != "synthetic only":
         raise DataValidationError("sample data_origin must be explicitly synthetic only")
-    bond = Bond.from_mapping(raw["bond"])
+    try:
+        bond = Bond.from_mapping(raw["bond"])
+    except KeyError as exc:
+        raise DataValidationError("missing valuation input field: bond") from exc
     curve_raw = raw.get("reference_curve")
     if not isinstance(curve_raw, list):
         raise DataValidationError("reference_curve must be a list of curve nodes")
@@ -60,15 +82,29 @@ def _load_sample(path: Path) -> tuple[Bond, ZeroCurve, list[ComparableObservatio
     if not isinstance(comps_raw, list):
         raise DataValidationError("comparables must be a list")
     observations = [ComparableObservation.from_mapping(item) for item in comps_raw]
-    metadata = {key: raw[key] for key in ("data_origin", "generator_seed", "sample_note") if key in raw}
+    if source == "synthetic only":
+        metadata = {
+            key: raw[key]
+            for key in ("data_origin", "generator_seed", "sample_note")
+            if key in raw
+        }
+    else:
+        metadata = {"data_origin": "user supplied"}
     return bond, curve, observations, metadata
 
 
-def sample_valuation(
-    sample_path: Path, config_path: Path
+def _load_sample(path: Path) -> tuple[Bond, ZeroCurve, list[ComparableObservation], dict[str, Any]]:
+    return _load_case_mapping(_load_json(path), source="synthetic only")
+
+
+def _evaluate_case(
+    bond: Bond,
+    curve: ZeroCurve,
+    observations: list[ComparableObservation],
+    metadata: dict[str, Any],
+    config_path: Path,
 ) -> dict[str, Any]:
     config, sections = _load_config(config_path)
-    bond, curve, observations, metadata = _load_sample(sample_path)
     spread = estimate_comparable_spread(bond, observations, config)
     valuation = None
     interval = None
@@ -149,6 +185,20 @@ def sample_valuation(
     return output
 
 
+def sample_valuation(
+    sample_path: Path, config_path: Path
+) -> dict[str, Any]:
+    bond, curve, observations, metadata = _load_sample(sample_path)
+    return _evaluate_case(bond, curve, observations, metadata, config_path)
+
+
+def valuation_from_mapping(
+    raw: dict[str, Any], config_path: Path
+) -> dict[str, Any]:
+    """Evaluate a versioned user case through the same engine as the CLI sample."""
+    bond, curve, observations, metadata = _load_case_mapping(raw, source="user supplied")
+    return _evaluate_case(bond, curve, observations, metadata, config_path)
+
 def _render_benchmark_summary(report: dict[str, Any]) -> str:
     baseline = report["point_estimates"]["peer_baseline"]
     ridge = report["point_estimates"]["ridge_challenger"]
@@ -172,10 +222,18 @@ def main(argv: list[str] | None = None) -> int:
     benchmark = subparsers.add_parser("benchmark", help="run held-out metrics and latency benchmark")
     benchmark.add_argument("--outdir", type=Path, default=ROOT / "reports")
     benchmark.add_argument("--no-write", action="store_true", help="print results without writing report files")
+    ui = subparsers.add_parser("ui", help="launch the loopback-only browser reviewer")
+    ui.add_argument("--port", type=int, default=8000, help="local port (default: 8000)")
     args = parser.parse_args(argv)
     try:
         if args.command == "demo":
             print(json.dumps(sample_valuation(args.sample, args.config), indent=2, allow_nan=False))
+            return 0
+        if args.command == "ui":
+            if not 1 <= args.port <= 65535:
+                parser.error("--port must be between 1 and 65535")
+            from .web import serve
+            serve(args.port)
             return 0
         report = run_benchmark()
         if not args.no_write:

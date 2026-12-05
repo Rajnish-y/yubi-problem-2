@@ -20,6 +20,18 @@ python run.py demo
 
 The sample deliberately returns `LOW_DATA_SUPPORT`: only one peer clears its local similarity threshold. It still returns a broad prior estimate and labels the interval `CALIBRATED_SYNTHETIC_REFERENCE`, making the synthetic calibration source explicit.
 
+## Local reviewer interface
+
+Launch the dependency-free browser reviewer on Windows with Python 3.11:
+
+```powershell
+py -3.11 -S run.py ui
+```
+
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The server binds only to IPv4 loopback. Stop it with `Ctrl+C`. You can also run `make ui` where Make is available, or choose another local port with `py -3.11 -S run.py ui --port 8765`.
+
+Use **Run sample valuation** for the bundled synthetic case or upload a schema-version-1 `.json` valuation case. Uploads must be `application/json`, are limited to 2 MiB, are validated and evaluated in memory, and are not saved. The browser only displays the Python engine response; it does not implement pricing, comparable selection, or interval calculations. The sample is synthetic, and intervals for uploaded cases still use the disclosed synthetic calibration reference. They are not calibrated to uploaded market observations.
+
 ## Checks and benchmark
 
 ```bash
@@ -45,7 +57,9 @@ src/valusure/
   synthetic.py     isolated seeded benchmark generator
   evaluation.py    time-forward, issuer-disjoint comparison
   benchmark.py     latency, throughput, memory and report output
-  cli.py           demo and benchmark commands
+  cli.py           shared valuation, demo, benchmark and UI launcher
+  web.py           loopback-only HTTP server for the local reviewer
+  ui/              dependency-free HTML, CSS and JavaScript interface
 tests/             unit, integration, edge and leakage invariants
 ```
 
@@ -61,4 +75,3 @@ The production-style baseline is deliberately transparent: hard compatibility ga
 - Sparse local matches return `LOW_DATA_SUPPORT`; no compatible evidence returns `NOT_ESTIMABLE`. Prediction bounds are omitted when the conformal finite-sample rank is unavailable.
 
 See [assumptions](docs/assumptions.md), [model card](docs/model_card.md), [benchmark method](docs/benchmark_method.md), [architecture decisions](docs/architecture_decisions.md), and [AI audit log](docs/ai_audit_log.md) for definitions, limitations, and defense notes.
-

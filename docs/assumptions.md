@@ -31,3 +31,9 @@ Local matches with weight below `similarity_floor` do not enter the local weight
 
 `synthetic.py` is separate from the valuation and inference modules. It uses Python's seeded `random.Random`, declared credit-rating/sector/liquidity effects, issuer-level Gaussian noise, small observation noise, and a period regime shock. It creates distinct issuer groups for train, calibration and test, dated in that order. Scored targets use only strictly earlier peer observations. The synthetic process is intentionally stylized and fully inspectable. It is not sourced from Yubi, an exchange, a vendor, or observed securities.
 
+
+## Local reviewer interface
+
+The optional browser reviewer is served by Python's standard-library HTTP server and binds exclusively to `127.0.0.1`. It accepts only JSON request bodies at the valuation endpoint, limited to 2 MiB. The browser restricts file selection to `.json`; the service validates media type and the engine's schema. Request bodies are handled in memory and are not persisted. No CORS, external API, analytics, or tracking is enabled. This is a local review tool, not an authenticated network service.
+
+Uploaded case provenance is reported as `user supplied`. The prediction interval continues to use the bundled synthetic calibration reference and must not be interpreted as calibrated to uploaded or live market observations.

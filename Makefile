@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: run test benchmark
+.PHONY: run test benchmark ui
 
 run:
 	$(PYTHON) run.py demo
@@ -11,3 +11,5 @@ test:
 benchmark:
 	$(PYTHON) run.py benchmark
 
+ui:
+	$(PYTHON) run.py ui

@@ -23,7 +23,7 @@ paths:
   /api/v1/valuations:
     post:
       summary: Evaluate one user-supplied version 1 valuation case
-      description: Request body is limited to 2 MiB, is evaluated in memory, and is not persisted. Prediction intervals use the disclosed synthetic calibration reference.
+      description: Request body is limited to 2 MiB, evaluated in memory, and not persisted. Prediction intervals use the disclosed synthetic calibration reference.
       requestBody:
         required: true
         content:
@@ -62,7 +62,7 @@ components:
       required: [schema_version, bond, reference_curve, comparables]
       properties:
         schema_version: { const: 1 }
-        data_origin: { type: string, description: Optional provenance note; the server labels uploaded data as user supplied. }
+        data_origin: { type: string, description: Optional provenance note; uploaded cases are labeled user supplied in the response. }
         generator_seed: { type: integer }
         sample_note: { type: string }
         bond:
@@ -88,6 +88,7 @@ components:
           additionalProperties: false
         reference_curve:
           type: array
+          minItems: 1
           items:
             type: object
             required: [tenor_years, zero_rate]
@@ -131,7 +132,21 @@ components:
         estimated_dirty_price: { type: [number, 'null'] }
         estimated_credit_spread: { type: [number, 'null'] }
         estimated_liquidity_adjustment: { type: [number, 'null'] }
-        prediction_interval: { type: [object, 'null'], description: Bounds and status; may be null when not estimable. }
+        prediction_interval:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [nominal_level, lower_bound, upper_bound, method, calibration_count, cohort, cohort_fallback, status]
+              properties:
+                nominal_level: { type: number, minimum: 0, maximum: 1 }
+                lower_bound: { type: [number, 'null'] }
+                upper_bound: { type: [number, 'null'] }
+                method: { type: string }
+                calibration_count: { type: integer, minimum: 0 }
+                cohort: { type: string }
+                cohort_fallback: { type: boolean }
+                status: { type: string, enum: [CALIBRATED_SYNTHETIC_REFERENCE, INSUFFICIENT_CALIBRATION] }
+              additionalProperties: false
         comparable_count: { type: integer, minimum: 0 }
         effective_comparable_count: { type: number, minimum: 0 }
         max_comparable_age_days: { type: [integer, 'null'] }
@@ -139,8 +154,24 @@ components:
         exclusion_counts: { type: object, additionalProperties: { type: integer, minimum: 0 } }
         explanation: { type: string }
         warnings: { type: array, items: { type: string } }
-        input_metadata: { type: object }
-        calibration_reference: { type: [object, 'null'], description: Always disclose when the synthetic calibration reference is used. }
+        input_metadata:
+          type: object
+          required: [data_origin]
+          properties:
+            data_origin: { type: string, enum: [synthetic only, user supplied] }
+          additionalProperties: true
+        calibration_reference:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [source, seed, calibration_count, synthetic_test_coverage]
+              properties:
+                source: { type: string }
+                seed: { type: integer }
+                calibration_count: { type: integer, minimum: 0 }
+                synthetic_test_coverage: { type: number, minimum: 0, maximum: 1 }
+              additionalProperties: false
+      additionalProperties: false
     ErrorResponse:
       type: object
       required: [error]

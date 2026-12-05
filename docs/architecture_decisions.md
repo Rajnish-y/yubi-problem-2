@@ -20,3 +20,7 @@ Calibrate price residuals on a separate partition and report test coverage and w
 
 Use only Python 3.11 standard library. This keeps local execution offline and makes dependency pinning straightforward. Docker pins the official multi-platform Python image by version and digest. Ridge uses a small partial-pivot linear solver; this is appropriate for the fixed low-dimensional demonstration but not a substitute for optimized numerical libraries at large model scales.
 
+
+## ADR-006: add an optional local reviewer page
+
+Add a vanilla HTML/CSS/JavaScript page and Python standard-library HTTP server for the demo and JSON-case upload workflow. Bind only to IPv4 loopback, cap JSON bodies at 2 MiB, avoid persistence and external calls, and reuse the existing Python engine. Keep CLI and Docker sample paths intact. The UI must disclose that uploaded-case intervals still use synthetic reference calibration.

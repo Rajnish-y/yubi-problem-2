@@ -32,7 +32,9 @@ class ComparableObservation:
     secured_flag: bool
     rating: str
     sector: str
+    liquidity_tier: str
     spread: float
+    liquidity_adjustment: float
     spread_convention: str
 
     @classmethod
@@ -40,6 +42,7 @@ class ComparableObservation:
         required = {
             "instrument_id", "issuer_id", "currency", "observation_date", "maturity_date",
             "coupon_rate", "seniority", "secured_flag", "rating", "sector", "spread", "spread_convention",
+            "liquidity_tier", "liquidity_adjustment",
         }
         if not isinstance(raw, Mapping):
             raise DataValidationError("comparable observation must be a JSON object")
@@ -72,7 +75,9 @@ class ComparableObservation:
             secured_flag=secured,
             rating=required_text(raw["rating"], "comparable rating").upper(),
             sector=required_text(raw["sector"], "comparable sector").upper(),
+            liquidity_tier=required_text(raw["liquidity_tier"], "comparable liquidity_tier").upper(),
             spread=finite_number(raw["spread"], "comparable spread"),
+            liquidity_adjustment=finite_number(raw["liquidity_adjustment"], "comparable liquidity_adjustment"),
             spread_convention=convention,
         )
 
@@ -105,8 +110,11 @@ class ComparableConfig:
 class ComparableEstimate:
     status: str
     estimated_spread: float | None
+    estimated_liquidity_adjustment: float | None
     local_spread: float | None
     broad_prior_spread: float | None
+    local_liquidity_adjustment: float | None
+    broad_prior_liquidity_adjustment: float | None
     comparable_count: int
     effective_comparable_count: float
     comparable_ids: tuple[str, ...]
@@ -187,10 +195,17 @@ def estimate_comparable_spread(
         target_term = year_fraction_act_365f(target.valuation_date, target.maturity_date)
         rating_gap = _rating_distance(target.rating, obs.rating)
         sector_gap = 0.0 if target.sector == obs.sector else 1.0
+        liquidity_gap = abs(
+            {"HIGH": 0, "MEDIUM": 1, "LOW": 2}.get(target.liquidity_tier, 3)
+            - {"HIGH": 0, "MEDIUM": 1, "LOW": 2}.get(obs.liquidity_tier, 3)
+        )
         term_gap = abs(target_term - remaining)
         coupon_gap = abs(target.coupon_rate - obs.coupon_rate)
         age_weight = math.exp(-age / config.recency_half_life_days)
-        similarity = math.exp(-0.45 * rating_gap - 0.40 * sector_gap - 0.35 * term_gap - 2.0 * coupon_gap)
+        similarity = math.exp(
+            -0.45 * rating_gap - 0.40 * sector_gap - 0.25 * liquidity_gap
+            -0.35 * term_gap - 2.0 * coupon_gap
+        )
         local_weight = age_weight * similarity
         eligible.append((obs, age, local_weight, age_weight))
 
@@ -198,7 +213,9 @@ def estimate_comparable_spread(
     if not eligible:
         return ComparableEstimate(
             status="NOT_ESTIMABLE", estimated_spread=None, local_spread=None,
-            broad_prior_spread=None, comparable_count=0, effective_comparable_count=0.0,
+            estimated_liquidity_adjustment=None, broad_prior_spread=None,
+            local_liquidity_adjustment=None, broad_prior_liquidity_adjustment=None,
+            comparable_count=0, effective_comparable_count=0.0,
             comparable_ids=(), max_observation_age_days=None,
             exclusion_counts=tuple(sorted(counts.items())),
             explanation="No compatible, non-stale, as-of spread observations are available.",
@@ -207,9 +224,15 @@ def estimate_comparable_spread(
     local = [(obs.spread, weight) for obs, _, weight, _ in eligible if weight >= config.similarity_floor]
     broad = [(obs.spread, age_weight) for obs, _, _, age_weight in eligible]
     prior = _weighted_median(broad)
+    liquidity_prior = _weighted_median([(obs.liquidity_adjustment, weight) for obs, _, _, weight in eligible])
     local_median = _weighted_median(local) if local else None
+    local_liquidity = _weighted_median([
+        (obs.liquidity_adjustment, weight)
+        for obs, _, weight, _ in eligible if weight >= config.similarity_floor
+    ]) if local else None
     if local_median is None:
         estimate = prior
+        liquidity_estimate = liquidity_prior
         effective_n = 0.0
         local_ids: tuple[str, ...] = ()
         max_age = max(age for _, age, _, _ in eligible)
@@ -218,6 +241,9 @@ def estimate_comparable_spread(
         squared_weight_sum = math.fsum(weight * weight for _, weight in local)
         effective_n = local_weight_sum * local_weight_sum / squared_weight_sum
         estimate = (effective_n * local_median + config.prior_strength * prior) / (effective_n + config.prior_strength)
+        liquidity_estimate = (
+            effective_n * local_liquidity + config.prior_strength * liquidity_prior
+        ) / (effective_n + config.prior_strength)
         chosen = [(obs.instrument_id, age) for obs, age, weight, _ in eligible if weight >= config.similarity_floor]
         local_ids = tuple(sorted(instrument_id for instrument_id, _ in chosen))
         max_age = max(age for _, age in chosen)
@@ -230,8 +256,11 @@ def estimate_comparable_spread(
     return ComparableEstimate(
         status=status,
         estimated_spread=estimate,
+        estimated_liquidity_adjustment=liquidity_estimate,
         local_spread=local_median,
         broad_prior_spread=prior,
+        local_liquidity_adjustment=local_liquidity,
+        broad_prior_liquidity_adjustment=liquidity_prior,
         comparable_count=len(local),
         effective_comparable_count=effective_n,
         comparable_ids=local_ids,

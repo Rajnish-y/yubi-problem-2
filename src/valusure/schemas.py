@@ -31,6 +31,7 @@ class Bond:
     secured_flag: bool = False
     rating: str = "NR"
     sector: str = "UNKNOWN"
+    liquidity_tier: str = "UNKNOWN"
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, Any]) -> "Bond":
@@ -42,6 +43,7 @@ class Bond:
         }
         allowed = required | {
             "day_count_convention", "instrument_type", "seniority", "secured_flag", "rating", "sector",
+            "liquidity_tier",
         }
         missing, unknown = required - raw.keys(), raw.keys() - allowed
         if missing:
@@ -78,6 +80,7 @@ class Bond:
             secured_flag=secured,
             rating=required_text(raw.get("rating", "NR"), "rating").upper(),
             sector=required_text(raw.get("sector", "UNKNOWN"), "sector").upper(),
+            liquidity_tier=required_text(raw.get("liquidity_tier", "UNKNOWN"), "liquidity_tier").upper(),
         )
         if bond.coupon_rate < 0:
             raise DataValidationError("coupon_rate must be non-negative")

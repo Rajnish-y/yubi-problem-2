@@ -30,6 +30,7 @@ def target(**updates):
         "secured_flag": False,
         "rating": "BBB",
         "sector": "FINANCIALS",
+        "liquidity_tier": "MEDIUM",
     }
     raw.update(updates)
     return Bond.from_mapping(raw)
@@ -47,7 +48,9 @@ def observation(instrument_id, spread, **updates):
         "secured_flag": False,
         "rating": "BBB",
         "sector": "FINANCIALS",
+        "liquidity_tier": "MEDIUM",
         "spread": spread,
+        "liquidity_adjustment": 0.0015,
         "spread_convention": "CONTINUOUS_ZERO_SPREAD",
     }
     raw.update(updates)
@@ -61,6 +64,7 @@ class ComparableSchemaTests(unittest.TestCase):
             "observation_date": "2025-01-01", "maturity_date": "2030-01-01",
             "coupon_rate": 0.08, "seniority": "SENIOR_UNSECURED", "secured_flag": False,
             "rating": "BBB", "sector": "FINANCIALS", "spread": 0.02,
+            "liquidity_tier": "MEDIUM", "liquidity_adjustment": 0.0015,
             "spread_convention": "YIELD_SPREAD",
         }
         with self.assertRaisesRegex(DataValidationError, "unsupported spread_convention"):

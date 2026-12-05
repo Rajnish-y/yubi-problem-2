@@ -1,0 +1,142 @@
+{
+  "benchmark_version": 1,
+  "data_origin": "synthetic only",
+  "environment": {
+    "python": "3.11.0",
+    "implementation": "CPython",
+    "os": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "concurrency": 1
+  },
+  "valuation_workload": {
+    "test_cases": 100,
+    "mean_prior_comparable_rows": 460.0,
+    "observation_dates": "strictly before each valuation date",
+    "serial_batch_seconds": 0.07016579999981332,
+    "throughput_per_second": 1425.1957506401418,
+    "latency_ms": {
+      "p50": 0.795,
+      "p95": 0.8845,
+      "p99": 0.9227
+    },
+    "peak_traced_python_memory_bytes_during_valuation_loop": 37524,
+    "memory_measurement_iterations": 10
+  },
+  "full_evaluation": {
+    "train_count": 240,
+    "calibration_count": 100,
+    "test_count": 100,
+    "dataset_generation_seconds": 0.05935880000015459,
+    "elapsed_seconds_inside_evaluator": 0.2631597999998121,
+    "wall_seconds_including_evaluator_call": 0.2633845000000292
+  },
+  "tenfold_workload": {
+    "train_count": 240,
+    "calibration_count": 100,
+    "test_count": 1000,
+    "wall_seconds_including_generation_and_evaluation": 1.1905651000001853,
+    "throughput_test_cases_per_second": 839.9372701247872
+  },
+  "point_estimates": {
+    "peer_baseline": {
+      "count": 100,
+      "mae_clean_price": 3.0579590898327798,
+      "rmse_clean_price": 4.405504065972684,
+      "median_absolute_clean_price_error": 2.0719048535268385,
+      "mae_credit_spread_bps": 63.520598253879015,
+      "mae_liquidity_adjustment_bps": 11.610240955564148
+    },
+    "ridge_challenger": {
+      "count": 100,
+      "mae_clean_price": 1.4890870195335688,
+      "rmse_clean_price": 1.9512364310251153,
+      "median_absolute_clean_price_error": 1.161839925873693,
+      "mae_credit_spread_bps": 35.05441883643006,
+      "mae_liquidity_adjustment_bps": 8.048739830193172
+    },
+    "ridge_deployment_recommended": true
+  },
+  "uncertainty": {
+    "peer_baseline": [
+      {
+        "cohort": "ALL",
+        "count": 100,
+        "interval_count": 100,
+        "unavailable_count": 0,
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.85,
+        "coverage_gap": -0.050000000000000044,
+        "mean_width": 11.949005470815962,
+        "median_width": 7.498229786159413,
+        "mean_interval_score": 19.623332648988345
+      },
+      {
+        "cohort": "HY",
+        "count": 23,
+        "interval_count": 23,
+        "unavailable_count": 0,
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.9130434782608695,
+        "coverage_gap": 0.01304347826086949,
+        "mean_width": 26.849428415100927,
+        "median_width": 26.84942841510093,
+        "mean_interval_score": 29.045257826259352
+      },
+      {
+        "cohort": "IG",
+        "count": 77,
+        "interval_count": 77,
+        "unavailable_count": 0,
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.8311688311688312,
+        "coverage_gap": -0.0688311688311688,
+        "mean_width": 7.498229786159413,
+        "median_width": 7.498229786159413,
+        "mean_interval_score": 16.808991362271033
+      }
+    ],
+    "ridge_challenger": [
+      {
+        "cohort": "ALL",
+        "count": 100,
+        "interval_count": 100,
+        "unavailable_count": 0,
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.97,
+        "coverage_gap": 0.06999999999999995,
+        "mean_width": 8.992815368078334,
+        "median_width": 8.866734009391479,
+        "mean_interval_score": 9.488166223383546
+      },
+      {
+        "cohort": "HY",
+        "count": 23,
+        "interval_count": 23,
+        "unavailable_count": 0,
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.9565217391304348,
+        "coverage_gap": 0.05652173913043479,
+        "mean_width": 9.414913829769118,
+        "median_width": 9.41491382976912,
+        "mean_interval_score": 10.689036943049384
+      },
+      {
+        "cohort": "IG",
+        "count": 77,
+        "interval_count": 77,
+        "unavailable_count": 0,
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.974025974025974,
+        "coverage_gap": 0.074025974025974,
+        "mean_width": 8.866734009391477,
+        "median_width": 8.866734009391479,
+        "mean_interval_score": 9.129464579846998
+      }
+    ]
+  },
+  "limitations": [
+    "Synthetic-only data; timings are from one Windows host and a single serial process.",
+    "Traced Python allocations do not include all native/runtime memory.",
+    "One seed and one predeclared regime shift; no confidence interval over benchmark seeds is reported."
+  ]
+}

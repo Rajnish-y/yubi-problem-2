@@ -1,0 +1,4 @@
+# ValuSure uses only the Python 3.11 standard library; no third-party packages.
+# Container runtime: Python 3.11.18, exact multi-platform image digest in Dockerfile.
+# Local checks used Python 3.11.0; pyproject.toml constrains local runs to 3.11.x.
+

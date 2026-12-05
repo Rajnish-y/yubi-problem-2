@@ -1,0 +1,25 @@
+{
+  "config_version": 1,
+  "comparable": {
+    "lookback_days": 365,
+    "recency_half_life_days": 120.0,
+    "min_comparables": 3,
+    "similarity_floor": 0.2,
+    "prior_strength": 3.0,
+    "exclude_same_issuer": true
+  },
+  "conformal": {
+    "alpha": 0.1,
+    "minimum_cohort_size": 25
+  },
+  "ridge": {
+    "penalty": 10.0,
+    "minimum_test_coverage": 0.85
+  },
+  "synthetic": {
+    "seed": 20261205,
+    "train_count": 240,
+    "calibration_count": 100,
+    "test_count": 100
+  }
+}

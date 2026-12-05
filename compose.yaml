@@ -1,0 +1,10 @@
+services:
+  valusure:
+    build: .
+    image: valusure:0.1.0
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+

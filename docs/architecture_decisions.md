@@ -24,3 +24,7 @@ Use only Python 3.11 standard library. This keeps local execution offline and ma
 ## ADR-006: add an optional local reviewer page
 
 Add a vanilla HTML/CSS/JavaScript page and Python standard-library HTTP server for the demo and JSON-case upload workflow. Bind only to IPv4 loopback, cap JSON bodies at 2 MiB, avoid persistence and external calls, and reuse the existing Python engine. Keep CLI and Docker sample paths intact. The UI must disclose that uploaded-case intervals still use synthetic reference calibration.
+
+## ADR-007: present evidence without expanding the valuation contract
+
+Evolve the local reviewer into an analyst workstation while keeping Python authoritative. Benchmark cards read the existing committed synthetic report through an explicit read-only loopback route. Comparable evidence remains limited to identifiers and aggregate support/exclusion counts because the version 1 output does not include per-peer attributes, timestamps, weights or spreads. A future peer-detail view requires its own reviewed engine/API contract; the UI must not infer those fields.

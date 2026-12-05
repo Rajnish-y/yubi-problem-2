@@ -22,16 +22,17 @@ The sample deliberately returns `LOW_DATA_SUPPORT`: only one peer clears its loc
 
 ## Local reviewer interface
 
-Launch the dependency-free browser reviewer on Windows with Python 3.11:
+Launch the dependency-free, loopback-only browser reviewer on Windows with Python 3.11:
 
 ```powershell
 py -3.11 -S run.py ui
 ```
 
-Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The server binds only to IPv4 loopback. Stop it with `Ctrl+C`. You can also run `make ui` where Make is available, or choose another local port with `py -3.11 -S run.py ui --port 8765`.
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). Stop it with `Ctrl+C`. You can also run `make ui` where Make is available, or choose another local port with `py -3.11 -S run.py ui --port 8765`.
 
-Use **Run sample valuation** for the bundled synthetic case or upload a schema-version-1 `.json` valuation case. Uploads must be `application/json`, are limited to 2 MiB, are validated and evaluated in memory, and are not saved. The browser only displays the Python engine response; it does not implement pricing, comparable selection, or interval calculations. The sample is synthetic, and intervals for uploaded cases still use the disclosed synthetic calibration reference. They are not calibrated to uploaded market observations.
+The Analyst Workstation offers a synthetic sample or a `.json` case through drag-and-drop or the file chooser. It presents the engine’s clean/dirty price, accrued interest, interval bounds, separate spread values, support status, comparable identifiers, aggregate exclusions and warnings. Comparable IDs can be filtered and sorted. The current engine response does not contain each peer’s attributes, date, weight or spread, so the interface does not display or infer those fields. **Copy engine response** copies the exact JSON returned by Python.
 
+The Model Benchmarks section reads the checked-in `reports/benchmark.json` through a read-only local route. Its report is synthetic, single-seed evidence, not live-market performance. It is not recalculated in JavaScript. The interface uses no external requests, fonts, tracking or browser storage. Uploaded cases are limited to 2 MiB, validated and evaluated in memory, and not saved. Prediction intervals for uploaded cases still use the disclosed synthetic calibration reference; they are not calibrated to uploaded market observations.
 ## Checks and benchmark
 
 ```bash

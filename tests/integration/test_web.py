@@ -137,6 +137,21 @@ class ReviewerWebTests(unittest.TestCase):
         status, payload = self.request_error("POST", "/api/v1/valuations", raw)
         self.assertEqual(status, 400)
         self.assertIn("sample_note", payload["error"])
+    def test_analyst_workspace_exposes_functional_sections_and_local_only_assets(self):
+        html = urlopen(self.base_url + "/", timeout=5).read().decode("utf-8")
+        script = urlopen(self.base_url + "/app.js", timeout=5).read().decode("utf-8")
+        stylesheet = urlopen(self.base_url + "/app.css", timeout=5).read().decode("utf-8")
+        for section_id in ("workspace", "methodology", "benchmarks", "system-info"):
+            self.assertIn(f'id="{section_id}"', html)
+            self.assertIn(f'href="#{section_id}"', html)
+        for control_id in ("run-sample", "case-file", "dropzone", "peer-filter", "sort-peers", "copy-output"):
+            self.assertIn(f'id="{control_id}"', html)
+        self.assertIn("/api/v1/benchmark", script)
+        self.assertIn("LOW_DATA_SUPPORT", script)
+        self.assertIn("NOT_ESTIMABLE", script)
+        self.assertNotRegex(html + script + stylesheet, r"https?://")
+        self.assertNotIn("localStorage", script)
+        self.assertNotIn("sessionStorage", script)
     def test_ui_serves_local_assets_without_cross_origin_access(self):
         with urlopen(self.base_url + "/", timeout=5) as response:
             html = response.read().decode("utf-8")

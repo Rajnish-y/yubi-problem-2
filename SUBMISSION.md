@@ -20,7 +20,7 @@ The transparent weighted-median peer model is the reference baseline. A regulari
 
 ## 3. User Interface Design
 
-The reviewer interface is a local-only browser page served by Python's standard-library HTTP server. Reviewers can run the synthetic sample or upload a supported JSON case. It displays prices, separate credit and liquidity estimates, comparable evidence, data-quality status and warnings. Uploads are size-limited, processed in memory and not saved. Prediction intervals use the disclosed synthetic calibration reference, not uploaded market data. The existing JSON CLI and one-command Docker sample remain available.
+The user-facing surface is a local Analyst Workstation served by Python’s standard-library HTTP server. Its in-page navigation covers Valuation Workspace, Methodology, Model Benchmarks and System Information; it offers the synthetic sample, JSON drag-and-drop/browse, exact engine-response copy, and responsive evidence/diagnostic views. It shows returned comparable identifiers and aggregate exclusion counts only; the current engine response does not provide row-level peer attributes, dates, spreads or weights. The benchmark panel reads the committed synthetic report and labels its limits. The server binds only to `127.0.0.1`; uploads are size-limited, processed in memory and not saved. No external requests or tracking are used. Uploaded-case prediction intervals still use synthetic calibration and are not calibrated to live market data.
 
 ## 4. System Architecture & Technical Approach
 

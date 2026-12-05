@@ -3,144 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f6f5">
-  <title>ValuSure — Bond valuation review</title>
+  <meta name="theme-color" content="#142536">
+  <meta name="description" content="Local fixed-income valuation review with transparent synthetic uncertainty and peer evidence.">
+  <title>ValuSure — Valuation workspace</title>
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="ValuSure home">
-      <span class="brand-mark" aria-hidden="true">V</span>
-      <span class="brand-name">ValuSure<span class="brand-dot">.</span></span>
-    </a>
-    <div class="local-indicator"><span class="local-dot" aria-hidden="true"></span> LOCAL REVIEW</div>
-  </header>
+  <div class="app-frame">
+    <aside class="sidebar" aria-label="Application navigation">
+      <a class="brand" href="#workspace" aria-label="ValuSure workspace">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span class="brand-name">Valu<span>Sure</span></span>
+      </a>
+      <p class="sidebar-caption">FIXED INCOME</p>
+      <nav class="primary-nav" aria-label="Primary">
+        <a class="nav-link active" href="#workspace" aria-current="page">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v11H3zM3 8h14M7 8v7"/></svg>
+          <span>Valuation workspace</span>
+        </a>
+        <a class="nav-link" href="#methodology">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h12v13H4zM7 7h6M7 10h6M7 13h4"/></svg>
+          <span>Methodology</span>
+        </a>
+        <a class="nav-link" href="#benchmarks">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5h13M5 14V9m5 5V4m5 10V7"/></svg>
+          <span>Model benchmarks</span>
+        </a>
+        <a class="nav-link" href="#system-info">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 9v4M10 6.5h.01"/></svg>
+          <span>System information</span>
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="local-light" aria-hidden="true"></span>
+        <span><strong>Local environment</strong><small>127.0.0.1 · no data saved</small></span>
+      </div>
+    </aside>
 
-  <main id="main-content">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="eyebrow"><span class="eyebrow-line"></span> FIXED INCOME · VALUATION WORKSPACE</div>
-      <h1 id="page-title">A clearer view<br><em>of uncertain value.</em></h1>
-      <p class="hero-copy">Review an illiquid bond estimate with the peer evidence, pricing components, and uncertainty in view.</p>
-      <p class="synthetic-banner"><span aria-hidden="true">ⓘ</span> Sample and interval calibration are synthetic references, not live market data.</p>
-    </section>
-
-    <section class="workspace" aria-label="Valuation workspace">
-      <aside class="control-panel" aria-labelledby="run-heading">
-        <div class="panel-kicker">01 / INPUT</div>
-        <h2 id="run-heading">Start a valuation</h2>
-        <p class="panel-copy">Run the included example or review a supported version 1 JSON case.</p>
-        <button class="button button-primary" id="run-sample" type="button">
-          <span class="button-icon" aria-hidden="true">↗</span> Run sample valuation
-        </button>
-        <div class="divider"><span>OR USE YOUR CASE</span></div>
-        <label class="upload-control" for="case-file">
-          <span class="upload-icon" aria-hidden="true">↑</span>
-          <span class="upload-label">Choose valuation JSON</span>
-          <span class="upload-hint">.json file · up to 2 MiB · processed in memory</span>
-        </label>
-        <input id="case-file" class="file-input" type="file" accept=".json,application/json" aria-describedby="upload-help">
-        <p id="upload-help" class="field-help">Your file stays on this computer and is not saved by ValuSure.</p>
-        <div class="input-status" id="input-status" role="status" aria-live="polite">Choose an option to begin.</div>
-        <div class="scope-note">
-          <span class="scope-icon" aria-hidden="true">◈</span>
-          <p><strong>Supported scope</strong><br>Regular fixed-rate bullet bonds. Unsupported terms are rejected with a validation message.</p>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="mobile-brand" aria-hidden="true"><span class="brand-mark">V</span><strong>ValuSure</strong></div>
+        <div class="breadcrumb"><span>ValuSure</span><span aria-hidden="true">/</span><strong>Valuation workspace</strong></div>
+        <div class="topbar-badges">
+          <span class="environment-badge"><span class="local-dot" aria-hidden="true"></span> LOCAL ONLY</span>
+          <span class="synthetic-badge">SYNTHETIC REFERENCE</span>
         </div>
-      </aside>
+      </header>
 
-      <section class="result-panel" aria-labelledby="result-heading" aria-busy="false">
-        <div class="result-header">
+      <main id="main-content">
+        <section class="page-intro" id="workspace" aria-labelledby="page-title">
           <div>
-            <div class="panel-kicker">02 / REVIEW</div>
-            <h2 id="result-heading">Valuation result</h2>
+            <p class="eyebrow">VALUATION REVIEW <span>·</span> SINGLE INSTRUMENT</p>
+            <h1 id="page-title">Valuation workspace</h1>
+            <p class="intro-copy">Estimate, inspect and qualify a fixed-rate bond value from compatible peer evidence.</p>
           </div>
-          <span class="status-pill status-idle" id="status-pill" role="status" aria-live="polite">AWAITING INPUT</span>
+          <div class="scope-chip"><span class="scope-mark" aria-hidden="true">●</span> Fixed-rate bullet bonds</div>
+        </section>
+
+        <div class="synthetic-notice" role="note">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p><strong>Demonstration data</strong><span>The sample and interval calibration are synthetic. This workspace has no live market feed.</span></p>
         </div>
 
-        <div class="empty-state" id="empty-state">
-          <div class="empty-orbit" aria-hidden="true"><span>V</span></div>
-          <h3>Your review starts here</h3>
-          <p>Run the synthetic sample to see the full report, or upload a supported valuation case.</p>
-        </div>
-
-        <div class="results hidden" id="results">
-          <div class="case-heading">
-            <div>
-              <p class="case-label">INSTRUMENT / VALUATION DATE</p>
-              <h3 id="instrument-title">—</h3>
+        <section class="workspace-grid" aria-label="Valuation input and result">
+          <section class="case-panel panel" aria-labelledby="case-title">
+            <div class="section-heading">
+              <div><p class="section-kicker">01 <span>/</span> CASE INPUT</p><h2 id="case-title">Start a review</h2></div>
             </div>
-            <p class="model-label" id="model-version">—</p>
-          </div>
-
-          <div class="quality-callout" id="quality-callout">
-            <span class="quality-symbol" id="quality-symbol" aria-hidden="true">!</span>
-            <div><strong id="quality-title">—</strong><p id="quality-copy">—</p></div>
-          </div>
-
-          <div class="metrics-grid" aria-label="Estimated prices">
-            <article class="metric-card metric-primary">
-              <span class="metric-label">ESTIMATED CLEAN PRICE</span>
-              <strong id="clean-price">—</strong>
-              <span class="metric-foot">price points per 100 face value</span>
-            </article>
-            <article class="metric-card">
-              <span class="metric-label">ESTIMATED DIRTY PRICE</span>
-              <strong id="dirty-price">—</strong>
-              <span class="metric-foot">clean price plus accrued interest</span>
-            </article>
-            <article class="metric-card">
-              <span class="metric-label">ACCRUED INTEREST</span>
-              <strong id="accrued-interest">—</strong>
-              <span class="metric-foot">price points</span>
-            </article>
-          </div>
-
-          <div class="detail-grid">
-            <article class="detail-card">
-              <div class="card-heading"><span class="card-icon credit-icon" aria-hidden="true">C</span><h3>Spread components</h3></div>
-              <dl class="definition-list">
-                <div><dt>Credit spread</dt><dd id="credit-spread">—</dd></div>
-                <div><dt>Liquidity adjustment</dt><dd id="liquidity-adjustment">—</dd></div>
-              </dl>
-            </article>
-            <article class="detail-card interval-card">
-              <div class="card-heading"><span class="card-icon interval-icon" aria-hidden="true">↔</span><h3>Prediction interval</h3></div>
-              <div id="interval-content"></div>
-              <p class="interval-disclosure" id="interval-disclosure">Intervals use the synthetic reference calibration and are not calibrated to live-market data.</p>
-            </article>
-          </div>
-
-          <article class="detail-card evidence-card">
-            <div class="evidence-heading">
-              <div class="card-heading"><span class="card-icon evidence-icon" aria-hidden="true">P</span><h3>Comparable evidence</h3></div>
-              <span class="evidence-count" id="comparable-count">0 peers</span>
+            <p class="panel-copy">Run the bundled case or load a supported version 1 JSON valuation.</p>
+            <button class="button button-primary" id="run-sample" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
+              <span>Run synthetic sample</span>
+            </button>
+            <div class="or-divider"><span>OR LOAD A CASE</span></div>
+            <div class="dropzone" id="dropzone">
+              <span class="upload-mark" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path d="M10 13V3m-4 4 4-4 4 4M4 12v4h12v-4"/></svg>
+              </span>
+              <strong>Drop valuation JSON here</strong>
+              <span class="drop-copy">or choose a file from this computer</span>
+              <label class="button button-secondary" for="case-file">Browse files</label>
+              <input id="case-file" class="file-input" type="file" accept=".json,application/json" aria-describedby="upload-help">
+              <span class="file-meta">.json · max 2 MiB · UTF-8</span>
             </div>
-            <p class="explanation" id="explanation">—</p>
-            <div class="evidence-summary" id="evidence-summary"></div>
-            <div class="peer-list-wrap" id="peer-list-wrap">
-              <p class="peer-label">SUPPORTING COMPARABLE IDS</p>
-              <ul class="peer-list" id="peer-list"></ul>
+            <p id="upload-help" class="privacy-note"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg> File is processed in memory and is not saved.</p>
+            <div class="input-status" id="input-status" role="status" aria-live="polite" aria-atomic="true">Choose a sample or JSON case to begin.</div>
+            <div class="scope-note"><span class="scope-note-label">SUPPORTED SCOPE</span><p>Regular fixed-rate, non-amortizing bullet bonds. Unsupported terms are rejected.</p></div>
+          </section>
+
+          <section class="result-panel panel" id="result-panel" aria-labelledby="result-title" aria-busy="false">
+            <div class="section-heading result-heading">
+              <div><p class="section-kicker">02 <span>/</span> ESTIMATE</p><h2 id="result-title">Valuation result</h2></div>
+              <span class="status-pill status-idle" id="status-pill" role="status" aria-live="polite">AWAITING CASE</span>
             </div>
-          </article>
+            <div class="empty-state" id="empty-state">
+              <div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
+              <h3>Ready for a valuation</h3>
+              <p>Run the synthetic example or upload a supported case. Results stay on this screen for review.</p>
+            </div>
+            <div class="results hidden" id="results">
+              <div class="instrument-row">
+                <div><p class="overline">INSTRUMENT <span>·</span> VALUATION DATE</p><h3 id="instrument-title">—</h3></div>
+                <div class="model-meta"><span>MODEL</span><strong id="model-version">—</strong></div>
+              </div>
+              <div class="quality-callout" id="quality-callout">
+                <span class="quality-symbol" id="quality-symbol" aria-hidden="true">!</span>
+                <div><strong id="quality-title">—</strong><p id="quality-copy">—</p></div>
+              </div>
 
-          <article class="detail-card warnings-card">
-            <div class="card-heading"><span class="card-icon warning-icon" aria-hidden="true">!</span><h3>Warnings &amp; review notes</h3></div>
-            <ul class="warning-list" id="warning-list"></ul>
-            <p class="no-warnings hidden" id="no-warnings">No additional model warnings were returned for this case.</p>
-          </article>
+              <div class="valuation-hero">
+                <div class="primary-price">
+                  <span class="metric-label">ESTIMATED CLEAN PRICE</span>
+                  <strong id="clean-price">—</strong>
+                  <span class="metric-foot">per 100 face value</span>
+                </div>
+                <div class="interval-visual" aria-labelledby="interval-title">
+                  <div class="interval-topline"><span class="metric-label" id="interval-title">PREDICTION INTERVAL</span><span id="interval-level" class="interval-level">—</span></div>
+                  <div id="interval-content" class="interval-content"></div>
+                  <p class="interval-disclosure" id="interval-disclosure">Bounds use the synthetic reference calibration; they are not calibrated to live market data.</p>
+                </div>
+              </div>
 
-          <details class="raw-output">
-            <summary>View complete engine response</summary>
-            <pre id="raw-json"></pre>
-          </details>
-        </div>
-      </section>
-    </section>
+              <div class="price-facts" aria-label="Additional price values">
+                <article class="fact-cell"><span class="metric-label">DIRTY PRICE</span><strong id="dirty-price">—</strong><span class="metric-foot">clean price + accrued</span></article>
+                <article class="fact-cell"><span class="metric-label">ACCRUED INTEREST</span><strong id="accrued-interest">—</strong><span class="metric-foot">price points</span></article>
+                <article class="fact-cell"><span class="metric-label">INTERVAL WIDTH</span><strong id="interval-width">—</strong><span class="metric-foot">price points</span></article>
+              </div>
 
-    <footer class="page-footer">
-      <span>VALU SURE / REVIEWER INTERFACE</span>
-      <span>Local-only · No tracking · No uploaded data saved</span>
-    </footer>
-  </main>
+              <div class="detail-grid">
+                <article class="detail-card spread-card">
+                  <div class="card-title-row"><div class="card-heading"><span class="mini-icon" aria-hidden="true">bp</span><h3>Spread components</h3></div><span class="unit-label">CONTINUOUS RATE</span></div>
+                  <dl class="spread-list">
+                    <div><dt><span class="component-dot credit-dot" aria-hidden="true"></span>Credit spread</dt><dd id="credit-spread">—</dd></div>
+                    <div><dt><span class="component-dot liquidity-dot" aria-hidden="true"></span>Liquidity adjustment</dt><dd id="liquidity-adjustment">—</dd></div>
+                  </dl>
+                  <p class="detail-note">Both components are displayed separately as returned by the engine.</p>
+                </article>
+                <article class="detail-card support-card">
+                  <div class="card-title-row"><div class="card-heading"><span class="mini-icon" aria-hidden="true">n</span><h3>Peer support</h3></div><span class="unit-label">COMPATIBLE OBSERVATIONS</span></div>
+                  <div class="support-stats"><div><strong id="comparable-count">—</strong><span>matched peers</span></div><div><strong id="effective-support">—</strong><span>effective support</span></div><div><strong id="max-age">—</strong><span>oldest included age</span></div></div>
+                  <p id="explanation" class="detail-note">—</p>
+                </article>
+              </div>
+
+              <article class="detail-card evidence-card" id="evidence">
+                <div class="card-title-row evidence-title-row">
+                  <div><div class="card-heading"><span class="mini-icon" aria-hidden="true">ID</span><h3>Comparable evidence</h3></div><p class="section-subcopy">Only fields returned by the valuation engine are shown.</p></div>
+                  <span class="evidence-count" id="evidence-count">0 IDs</span>
+                </div>
+                <div class="evidence-toolbar hidden" id="evidence-toolbar">
+                  <label class="filter-control" for="peer-filter"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="peer-filter" type="search" placeholder="Filter comparable IDs" autocomplete="off"></label>
+                  <button class="sort-button" id="sort-peers" type="button" aria-label="Sort comparable IDs descending" aria-pressed="false">ID <span aria-hidden="true">↕</span></button>
+                </div>
+                <div class="table-wrap" id="peer-table-wrap">
+                  <table class="evidence-table" aria-label="Comparable identifiers used in this valuation">
+                    <thead><tr><th scope="col">Comparable instrument</th><th scope="col">Use in estimate</th></tr></thead>
+                    <tbody id="peer-table-body"></tbody>
+                  </table>
+                </div>
+                <p class="empty-evidence hidden" id="empty-evidence">No compatible comparable IDs were used for this estimate.</p>
+                <div class="exclusion-summary" id="exclusion-summary"></div>
+                <p class="evidence-limit" id="evidence-limit">Peer-level dates, spreads and weights are not present in the current engine response.</p>
+              </article>
+
+              <article class="detail-card warnings-card">
+                <div class="card-title-row"><div class="card-heading"><span class="mini-icon warning-mini" aria-hidden="true">!</span><h3>Warnings &amp; review notes</h3></div></div>
+                <ul class="warning-list" id="warning-list"></ul>
+                <p class="no-warnings hidden" id="no-warnings">No additional warnings were returned for this case.</p>
+              </article>
+              <div class="result-actions"><p class="provenance" id="result-provenance">—</p><button class="copy-button" id="copy-output" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1"/><path d="M13 6V4H4v10h3"/></svg> Copy engine response</button></div>
+              <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+              <details class="raw-output"><summary>Inspect complete engine response</summary><pre id="raw-json"></pre></details>
+            </div>
+          </section>
+        </section>
+
+        <section class="lower-section" id="benchmarks" aria-labelledby="benchmarks-title">
+          <div class="lower-heading"><div><p class="section-kicker">03 <span>/</span> EVALUATION CONTEXT</p><h2 id="benchmarks-title">Model benchmarks</h2></div><span class="source-tag" id="benchmark-origin">LOADING REPORT</span></div>
+          <p class="section-intro">Held-out synthetic evaluation. These figures describe the disclosed benchmark process, not live fixed-income market accuracy.</p>
+          <div id="benchmark-error" class="benchmark-error hidden" role="status"></div>
+          <div id="benchmark-content" class="benchmark-content hidden">
+            <div class="benchmark-layout">
+              <div class="benchmark-table-wrap">
+                <table class="benchmark-table" aria-label="Synthetic held-out model benchmark comparison">
+                  <thead><tr><th scope="col">Model</th><th scope="col">Clean-price MAE</th><th scope="col">RMSE</th><th scope="col">90% interval coverage</th></tr></thead>
+                  <tbody id="benchmark-table-body"></tbody>
+                </table>
+                <p class="benchmark-footnote" id="benchmark-method">—</p>
+              </div>
+              <div class="benchmark-chart-card"><h3>Clean-price error</h3><p>Mean absolute error · price points</p><div id="benchmark-chart" class="benchmark-chart" role="img" aria-label="Synthetic benchmark clean-price error comparison"></div><p class="chart-caption">Lower error is better on this synthetic holdout.</p></div>
+            </div>
+            <div class="benchmark-limitations" id="benchmark-limitations"></div>
+          </div>
+        </section>
+
+        <section class="lower-section methodology-section" id="methodology" aria-labelledby="methodology-title">
+          <div class="lower-heading"><div><p class="section-kicker">04 <span>/</span> MODEL NOTES</p><h2 id="methodology-title">Methodology</h2></div><span class="source-tag">FIXED-RATE BULLET SCOPE</span></div>
+          <div class="method-grid">
+            <article><span class="method-index">01</span><h3>Match compatible evidence</h3><p>The engine applies as-of, currency, seniority and security filters, then weights compatible observations by age and similarity.</p></article>
+            <article><span class="method-index">02</span><h3>Separate spread inputs</h3><p>Credit and liquidity estimates remain separate in the result. They are added to the reference curve for cash-flow discounting.</p></article>
+            <article><span class="method-index">03</span><h3>Calibrate uncertainty</h3><p>Price intervals use a separate synthetic calibration reference. They do not establish coverage for user-supplied market data.</p></article>
+          </div>
+          <p class="method-limit">Unsupported instruments, irregular stubs, amortization, embedded options and live-market data are outside this reviewer’s current scope.</p>
+        </section>
+
+        <section class="lower-section system-section" id="system-info" aria-labelledby="system-title">
+          <div class="lower-heading"><div><p class="section-kicker">05 <span>/</span> RUNTIME</p><h2 id="system-title">System information</h2></div></div>
+          <dl class="system-grid"><div><dt>Processing</dt><dd>Local Python engine</dd></div><div><dt>Network</dt><dd>Loopback only · 127.0.0.1</dd></div><div><dt>Uploaded cases</dt><dd>In-memory · not saved</dd></div><div><dt>Supported instrument</dt><dd>Regular fixed-rate bullet bond</dd></div><div><dt>Maximum JSON input</dt><dd>2 MiB</dd></div><div><dt>External services</dt><dd>None</dd></div></dl>
+        </section>
+
+        <footer class="page-footer"><span>VALU SURE <i>·</i> LOCAL REVIEWER</span><span>Python engine remains authoritative · No external calls · No case history</span></footer>
+      </main>
+    </div>
+  </div>
 </body>
 </html>

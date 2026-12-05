@@ -134,6 +134,9 @@ def _model_evaluation(
     model_name: str,
     test_rows: list[_Prediction],
     calibration_rows: list[_Prediction],
+    *,
+    alpha: float,
+    minimum_cohort_size: int,
 ) -> ModelEvaluation:
     def values(row: _Prediction) -> tuple[float, float, float]:
         if model_name == "peer_weighted_median":
@@ -163,7 +166,7 @@ def _model_evaluation(
         for row in test_rows
     ]
     calibrators = CohortCalibrators.fit(
-        calibration_examples, alpha=0.10, minimum_cohort_size=25
+        calibration_examples, alpha=alpha, minimum_cohort_size=minimum_cohort_size
     )
     metrics = evaluate_intervals(calibrators, test_examples)
     return ModelEvaluation(
@@ -176,7 +179,15 @@ def _model_evaluation(
     )
 
 
-def run_evaluation(dataset: SyntheticDataset | None = None, config: ComparableConfig = ComparableConfig()) -> EvaluationReport:
+def run_evaluation(
+    dataset: SyntheticDataset | None = None,
+    config: ComparableConfig = ComparableConfig(),
+    *,
+    alpha: float = 0.10,
+    minimum_cohort_size: int = 25,
+    minimum_test_coverage: float = 0.85,
+    ridge_penalty: float = 10.0,
+) -> EvaluationReport:
     started = time.perf_counter()
     data = dataset or generate_dataset()
     validate_evaluation_splits(data.cases)
@@ -196,8 +207,8 @@ def run_evaluation(dataset: SyntheticDataset | None = None, config: ComparableCo
         )
         for case, _, features in rows if case.partition == "train"
     ]
-    credit_model = RidgeSpreadModel("credit", ridge=10.0).fit(training_rows)
-    liquidity_model = RidgeSpreadModel("liquidity", ridge=10.0).fit(training_rows)
+    credit_model = RidgeSpreadModel("credit", ridge=ridge_penalty).fit(training_rows)
+    liquidity_model = RidgeSpreadModel("liquidity", ridge=ridge_penalty).fit(training_rows)
     predictions: list[_Prediction] = []
     for case, comparable, features in rows:
         baseline_credit = comparable.estimated_spread
@@ -219,8 +230,12 @@ def run_evaluation(dataset: SyntheticDataset | None = None, config: ComparableCo
     training = [row for row in predictions if row.case.partition == "train"]
     calibration = [row for row in predictions if row.case.partition == "calibration"]
     test = [row for row in predictions if row.case.partition == "test"]
-    baseline_eval = _model_evaluation("peer_weighted_median", test, calibration)
-    ridge_eval = _model_evaluation("ridge_challenger", test, calibration)
+    baseline_eval = _model_evaluation(
+        "peer_weighted_median", test, calibration, alpha=alpha, minimum_cohort_size=minimum_cohort_size
+    )
+    ridge_eval = _model_evaluation(
+        "ridge_challenger", test, calibration, alpha=alpha, minimum_cohort_size=minimum_cohort_size
+    )
     baseline_coverage = next(
         (row["empirical_coverage"] for row in baseline_eval.interval_metrics if row.get("cohort") == "ALL"), None
     )
@@ -232,7 +247,7 @@ def run_evaluation(dataset: SyntheticDataset | None = None, config: ComparableCo
         and baseline_coverage is not None
         and ridge_coverage is not None
         and ridge_coverage >= baseline_coverage
-        and ridge_coverage >= 0.85
+        and ridge_coverage >= minimum_test_coverage
     )
     elapsed = time.perf_counter() - started
     return EvaluationReport(
@@ -249,6 +264,10 @@ def run_evaluation(dataset: SyntheticDataset | None = None, config: ComparableCo
             "min_comparables": config.min_comparables,
             "similarity_floor": config.similarity_floor,
             "prior_strength": config.prior_strength,
+            "ridge_penalty": ridge_penalty,
+            "conformal_alpha": alpha,
+            "minimum_cohort_size": minimum_cohort_size,
+            "minimum_test_coverage": minimum_test_coverage,
         },
         baseline=baseline_eval,
         ridge_challenger=ridge_eval,
@@ -261,7 +280,7 @@ def run_evaluation(dataset: SyntheticDataset | None = None, config: ComparableCo
             "Ridge scaling is fit on train rows only; calibration labels select conformal residual quantiles; test labels are held out.",
             "Regime shocks are deliberately shifted between periods; observed coverage is a stress result, not a live guarantee.",
             "The ridge challenger is not recommended for deployment unless it improves held-out price error and preserves the declared coverage floor.",
-            "Predeclared ridge acceptance gate: lower test clean-price MAE than the peer baseline, test 90% interval coverage no lower than baseline, and at least 85% empirical overall coverage.",
+            f"Predeclared ridge acceptance gate: lower test clean-price MAE than the peer baseline, test interval coverage no lower than baseline, and at least {minimum_test_coverage:.0%} empirical overall coverage at nominal {1.0 - alpha:.0%}.",
         ),
     )
 

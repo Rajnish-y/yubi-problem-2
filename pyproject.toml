@@ -1,0 +1,11 @@
+[project]
+name = "valusure"
+version = "0.1.0"
+description = "Explainable valuation and calibrated uncertainty for illiquid fixed-rate bonds"
+requires-python = "==3.11.*"
+dependencies = []
+
+[tool.valusure]
+sample-seed = 20261205
+model-version = "baseline-0.1.0"
+

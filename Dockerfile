@@ -10,6 +10,7 @@ COPY data/ ./data/
 COPY src/ ./src/
 COPY tests/ ./tests/
 COPY docs/ ./docs/
+COPY reports/benchmark.json ./reports/benchmark.json
 RUN mkdir -p /app/reports && chown -R 65532:65532 /app
 
 ENV PYTHONPATH=/app/src

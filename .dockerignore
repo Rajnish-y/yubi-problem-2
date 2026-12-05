@@ -1,6 +1,7 @@
 .git
 __pycache__/
 *.pyc
-reports/
+reports/*
+!reports/benchmark.json
 .pytest_cache/
 

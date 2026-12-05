@@ -7,9 +7,9 @@
 - Runtime: Python 3.11.0 (CPython) on Windows-10-10.0.26300-SP0
 - Processor: Intel64 Family 6 Model 151 Stepping 2, GenuineIntel; concurrency: 1
 - Valuations timed: 100; mean prior comparable rows: 460.0
-- Full evaluation: 240 train / 100 calibration / 100 test; 0.263s wall time
-- Serial valuation throughput: 1425.2 valuations/s
-- Latency: P50 0.795 ms, P95 0.884 ms, P99 0.923 ms
+- Full evaluation: 240 train / 100 calibration / 100 test; 0.333s wall time
+- Serial valuation throughput: 1444.1 valuations/s
+- Latency: P50 0.776 ms, P95 0.914 ms, P99 1.052 ms
 - Peak traced Python allocations during the valuation loop: 0.04 MiB
 
 ## Held-out test point estimates

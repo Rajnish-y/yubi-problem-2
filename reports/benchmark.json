@@ -12,12 +12,12 @@
     "test_cases": 100,
     "mean_prior_comparable_rows": 460.0,
     "observation_dates": "strictly before each valuation date",
-    "serial_batch_seconds": 0.07016579999981332,
-    "throughput_per_second": 1425.1957506401418,
+    "serial_batch_seconds": 0.06924499999968248,
+    "throughput_per_second": 1444.1475918905126,
     "latency_ms": {
-      "p50": 0.795,
-      "p95": 0.8845,
-      "p99": 0.9227
+      "p50": 0.7763,
+      "p95": 0.9139,
+      "p99": 1.0518
     },
     "peak_traced_python_memory_bytes_during_valuation_loop": 37524,
     "memory_measurement_iterations": 10
@@ -26,16 +26,16 @@
     "train_count": 240,
     "calibration_count": 100,
     "test_count": 100,
-    "dataset_generation_seconds": 0.05935880000015459,
-    "elapsed_seconds_inside_evaluator": 0.2631597999998121,
-    "wall_seconds_including_evaluator_call": 0.2633845000000292
+    "dataset_generation_seconds": 0.060038499999791384,
+    "elapsed_seconds_inside_evaluator": 0.3328514000004361,
+    "wall_seconds_including_evaluator_call": 0.3330667000000176
   },
   "tenfold_workload": {
     "train_count": 240,
     "calibration_count": 100,
     "test_count": 1000,
-    "wall_seconds_including_generation_and_evaluation": 1.1905651000001853,
-    "throughput_test_cases_per_second": 839.9372701247872
+    "wall_seconds_including_generation_and_evaluation": 1.2278771999999663,
+    "throughput_test_cases_per_second": 814.4136889259182
   },
   "point_estimates": {
     "peer_baseline": {

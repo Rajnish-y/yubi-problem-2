@@ -27,6 +27,10 @@ class Bond:
     valuation_date: date
     day_count_convention: str = "ACT/ACT_ICMA"
     instrument_type: str = "FIXED_RATE_BULLET"
+    seniority: str = "SENIOR_UNSECURED"
+    secured_flag: bool = False
+    rating: str = "NR"
+    sector: str = "UNKNOWN"
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, Any]) -> "Bond":
@@ -36,7 +40,9 @@ class Bond:
             "instrument_id", "issuer_id", "currency", "face_value", "coupon_rate",
             "coupon_frequency", "issue_date", "maturity_date", "valuation_date",
         }
-        allowed = required | {"day_count_convention", "instrument_type"}
+        allowed = required | {
+            "day_count_convention", "instrument_type", "seniority", "secured_flag", "rating", "sector",
+        }
         missing, unknown = required - raw.keys(), raw.keys() - allowed
         if missing:
             raise DataValidationError(f"missing bond fields: {', '.join(sorted(missing))}")
@@ -52,6 +58,9 @@ class Bond:
         day_count = raw.get("day_count_convention", "ACT/ACT_ICMA")
         if day_count not in SUPPORTED_DAY_COUNTS:
             raise DataValidationError(f"unsupported day_count_convention: {day_count}")
+        secured = raw.get("secured_flag", False)
+        if not isinstance(secured, bool):
+            raise DataValidationError("secured_flag must be a boolean")
 
         bond = cls(
             instrument_id=required_text(raw["instrument_id"], "instrument_id"),
@@ -65,6 +74,10 @@ class Bond:
             valuation_date=parse_date(raw["valuation_date"], "valuation_date"),
             day_count_convention=day_count,
             instrument_type=kind,
+            seniority=required_text(raw.get("seniority", "SENIOR_UNSECURED"), "seniority").upper(),
+            secured_flag=secured,
+            rating=required_text(raw.get("rating", "NR"), "rating").upper(),
+            sector=required_text(raw.get("sector", "UNKNOWN"), "sector").upper(),
         )
         if bond.coupon_rate < 0:
             raise DataValidationError("coupon_rate must be non-negative")

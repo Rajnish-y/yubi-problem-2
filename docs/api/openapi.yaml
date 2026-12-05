@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: ValuSure Local Reviewer API
+  version: 1.0.0
+  description: Same-origin, loopback-only API. No authentication, persistence, or external network access.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /api/v1/sample:
+    get:
+      summary: Run the bundled synthetic valuation case
+      responses:
+        '200':
+          description: Versioned valuation output from the Python engine
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValuationResult' }
+        '500':
+          description: Internal evaluation failure
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/valuations:
+    post:
+      summary: Evaluate one user-supplied version 1 valuation case
+      description: Request body is limited to 2 MiB, is evaluated in memory, and is not persisted. Prediction intervals use the disclosed synthetic calibration reference.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ValuationCase' }
+      responses:
+        '200':
+          description: Versioned valuation output from the Python engine
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValuationResult' }
+        '400':
+          description: Malformed JSON or invalid/unsupported valuation fields
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '413':
+          description: Request exceeds 2 MiB
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '415':
+          description: Request is not application/json
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '500':
+          description: Internal evaluation failure
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+components:
+  schemas:
+    ValuationCase:
+      type: object
+      required: [schema_version, bond, reference_curve, comparables]
+      properties:
+        schema_version: { const: 1 }
+        data_origin: { type: string, description: Optional provenance note; the server labels uploaded data as user supplied. }
+        generator_seed: { type: integer }
+        sample_note: { type: string }
+        bond:
+          type: object
+          required: [instrument_id, issuer_id, currency, face_value, coupon_rate, coupon_frequency, issue_date, maturity_date, valuation_date]
+          properties:
+            instrument_id: { type: string, minLength: 1 }
+            issuer_id: { type: string, minLength: 1 }
+            currency: { type: string, minLength: 1 }
+            face_value: { type: number, exclusiveMinimum: 0 }
+            coupon_rate: { type: number, minimum: 0 }
+            coupon_frequency: { type: integer, enum: [1, 2, 4, 12] }
+            issue_date: { type: string, format: date }
+            maturity_date: { type: string, format: date }
+            valuation_date: { type: string, format: date }
+            day_count_convention: { type: string, enum: [ACT/ACT_ICMA] }
+            instrument_type: { type: string, enum: [FIXED_RATE_BULLET] }
+            seniority: { type: string }
+            secured_flag: { type: boolean }
+            rating: { type: string }
+            sector: { type: string }
+            liquidity_tier: { type: string }
+          additionalProperties: false
+        reference_curve:
+          type: array
+          items:
+            type: object
+            required: [tenor_years, zero_rate]
+            properties:
+              tenor_years: { type: number, exclusiveMinimum: 0 }
+              zero_rate: { type: number }
+            additionalProperties: false
+        comparables:
+          type: array
+          items:
+            type: object
+            required: [instrument_id, issuer_id, currency, observation_date, maturity_date, coupon_rate, seniority, secured_flag, rating, sector, liquidity_tier, spread, liquidity_adjustment, spread_convention]
+            properties:
+              instrument_id: { type: string }
+              issuer_id: { type: string }
+              currency: { type: string }
+              observation_date: { type: string, format: date }
+              maturity_date: { type: string, format: date }
+              coupon_rate: { type: number, minimum: 0 }
+              seniority: { type: string }
+              secured_flag: { type: boolean }
+              rating: { type: string }
+              sector: { type: string }
+              liquidity_tier: { type: string }
+              spread: { type: number }
+              liquidity_adjustment: { type: number }
+              spread_convention: { const: CONTINUOUS_ZERO_SPREAD }
+            additionalProperties: false
+      additionalProperties: false
+    ValuationResult:
+      type: object
+      required: [schema_version, instrument_id, valuation_date, model_version, status, estimated_clean_price, estimated_accrued_interest, estimated_dirty_price, estimated_credit_spread, estimated_liquidity_adjustment, prediction_interval, comparable_count, effective_comparable_count, max_comparable_age_days, comparable_ids, exclusion_counts, explanation, warnings, input_metadata, calibration_reference]
+      properties:
+        schema_version: { const: 1 }
+        instrument_id: { type: string }
+        valuation_date: { type: string, format: date }
+        model_version: { type: string }
+        status: { type: string, enum: [ESTIMATED, LOW_DATA_SUPPORT, NOT_ESTIMABLE] }
+        estimated_clean_price: { type: [number, 'null'] }
+        estimated_accrued_interest: { type: [number, 'null'] }
+        estimated_dirty_price: { type: [number, 'null'] }
+        estimated_credit_spread: { type: [number, 'null'] }
+        estimated_liquidity_adjustment: { type: [number, 'null'] }
+        prediction_interval: { type: [object, 'null'], description: Bounds and status; may be null when not estimable. }
+        comparable_count: { type: integer, minimum: 0 }
+        effective_comparable_count: { type: number, minimum: 0 }
+        max_comparable_age_days: { type: [integer, 'null'] }
+        comparable_ids: { type: array, items: { type: string } }
+        exclusion_counts: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+        explanation: { type: string }
+        warnings: { type: array, items: { type: string } }
+        input_metadata: { type: object }
+        calibration_reference: { type: [object, 'null'], description: Always disclose when the synthetic calibration reference is used. }
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+      additionalProperties: false

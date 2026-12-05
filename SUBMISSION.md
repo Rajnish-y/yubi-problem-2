@@ -6,7 +6,7 @@
 
 **GitHub Repository Link:** [https://github.com/Rajnish-y/yubi-problem-2](https://github.com/Rajnish-y/yubi-problem-2)
 
-**Target Commit Hash:** 94c3274ce400522c4707f49c6930b87d5fce76eb
+**Target Commit Hash:** Use the final published source commit hash from the handoff.
 
 ## 1. Problem Definition
 
